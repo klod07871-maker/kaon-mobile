@@ -1,0 +1,13 @@
+{
+  "maintenance": false,
+  "message": "Сервера лаунчера пока не доступны, идёт обновление",
+  "screenshots": [
+    "https://raw.githubusercontent.com/klod07871-maker/kaon-mobile/main/shot1.jpg",
+    "https://raw.githubusercontent.com/klod07871-maker/kaon-mobile/main/shot2.jpg"
+  ],
+  "update": { "version": 9, "url": "https://raw.githubusercontent.com/klod07871-maker/kaon-mobile/main/KaonLauncher.apk" },
+  "servers": [
+    { "name": "KAON #1", "ip": "127.0.0.1", "port": 7777, "max": 100 },
+    { "name": "KAON #2", "ip": "127.0.0.1", "port": 7778, "max": 100 }
+  ]
+}
