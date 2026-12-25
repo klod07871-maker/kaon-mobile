@@ -313,7 +313,7 @@ public class MainActivity extends Activity {
                 }).show();
         } });
         c.addView(clear, size(-1, dp(50), 0, 10));
-        c.addView(label("Kaon Mobile, версия 9.0", 12, MUTED, false), size(-2, -2, 0, 16));
+        c.addView(label("Kaon Mobile, версия 10.0", 12, MUTED, false), size(-2, -2, 0, 16));
     }
 
     private void showNews() {
