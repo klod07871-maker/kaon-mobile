@@ -313,7 +313,7 @@ public class MainActivity extends Activity {
                 }).show();
         } });
         c.addView(clear, size(-1, dp(50), 0, 10));
-        c.addView(label("Kaon Mobile, версия 10.0", 12, MUTED, false), size(-2, -2, 0, 16));
+        c.addView(label("Kaon Mobile, версия 12.0", 12, MUTED, false), size(-2, -2, 0, 16));
     }
 
     private void showNews() {
@@ -682,18 +682,21 @@ public class MainActivity extends Activity {
 
     private void showUpdate(final String address) {
         root.removeAllViews();
-        root.setBackgroundColor(0xFF000000);
-        LinearLayout middle = box(LinearLayout.VERTICAL);
-        middle.setGravity(Gravity.CENTER_HORIZONTAL);
-        updateText = label("Вышло обновление лаунчера", 26, ACCENT, true);
+        root.setBackgroundColor(BG);
+        addBackground();
+        updateText = label("Вышло обновление", 28, TEXT, true);
+        updateText.setShadowLayer(dp(8), 0, dp(2), 0xFF000000);
         updateButton = button("ОБНОВИТЬ", 0xF23A3F4A);
         updateButton.setTextColor(ACCENT);
         updateButton.setTextSize(17);
         updateButton.setTypeface(Typeface.DEFAULT_BOLD);
         updateButton.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startUpdate(address); } });
-        middle.addView(updateText, new LinearLayout.LayoutParams(-2, -2));
-        middle.addView(updateButton, size(dp(170), dp(50), 0, 22));
-        root.addView(middle, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        tp.topMargin = dp(32);
+        root.addView(updateText, tp);
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(dp(170), dp(50), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        bp.bottomMargin = dp(30);
+        root.addView(updateButton, bp);
 
         FrameLayout progress = new FrameLayout(this);
         updateBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
