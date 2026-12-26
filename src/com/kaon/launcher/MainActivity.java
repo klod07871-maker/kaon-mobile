@@ -20,8 +20,10 @@ import java.nio.ByteOrder;
 import java.nio.charset.Charset;
 
 public class MainActivity extends Activity {
-    static final int BG = 0xFF0E1014, CARD = 0xE61A1E27, LINE = 0xFF303644,
-            TEXT = 0xFFF2F3F5, MUTED = 0xFF8A92A3, ACCENT = 0xFF3D7BFF, OK = 0xFF35C27A, BAD = 0xFFE5534B;
+    static final int BG = 0xFF070915, CARD = 0xCC0D1226, LINE = 0xFF2A4C78,
+            TEXT = 0xFFF2F8FF, MUTED = 0xFF8EA3C4, ACCENT = 0xFF2EE6FF, PINK = 0xFFFF3D9A,
+            OK = 0xFF3DF2A0, BAD = 0xFFFF5470;
+    private android.media.MediaPlayer music;
 
     private SharedPreferences prefs;
     private FrameLayout root;
@@ -47,11 +49,26 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
         setContentView(root);
+        try {
+            music = android.media.MediaPlayer.create(this, R.raw.music);
+            if (music != null) { music.setLooping(true); music.setVolume(.5f, .5f); }
+        } catch (Exception e) { music = null; }
         loadRemote();
         showIntro();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (music != null && prefs.getBoolean("music", true)) music.start();
+    }
+
+    @Override protected void onPause() {
+        if (music != null && music.isPlaying()) music.pause();
+        super.onPause();
+    }
+
     @Override protected void onDestroy() {
+        if (music != null) { music.release(); music = null; }
         timer.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
@@ -73,8 +90,10 @@ public class MainActivity extends Activity {
         overlay = null;
         root.removeAllViews();
         addBackground();
+        appear();
 
-        TextView logo = label("KAON MOBILE", 22, TEXT, true);
+        TextView logo = label("KAON MOBILE  //  2077", 22, TEXT, true);
+        logo.setShadowLayer(dp(10), 0, 0, ACCENT);
         logo.setLetterSpacing(0.3f);
         place(logo, -2, -2, Gravity.TOP | Gravity.LEFT);
 
@@ -133,8 +152,13 @@ public class MainActivity extends Activity {
         chip.addView(change, size(dp(48), dp(48), 10, 0));
         place(chip, -2, -2, Gravity.BOTTOM | Gravity.LEFT);
 
-        Button play = button("ИГРАТЬ", 0xF23A3F4A);
+        Button play = button("ИГРАТЬ", CARD);
         play.setTextColor(ACCENT);
+        android.animation.ObjectAnimator pulse = android.animation.ObjectAnimator.ofFloat(play, "alpha", 1f, .72f);
+        pulse.setDuration(1100);
+        pulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        pulse.start();
         play.setTextSize(17);
         play.setTypeface(Typeface.DEFAULT_BOLD);
         play.setLetterSpacing(0.1f);
@@ -187,7 +211,7 @@ public class MainActivity extends Activity {
         TextView a = label("KAON", 58, ACCENT, true), b = label("MOBILE", 30, ACCENT, true);
         a.setLetterSpacing(0.18f);
         b.setLetterSpacing(0.42f);
-        a.setShadowLayer(dp(14), 0, 0, 0x883D7BFF);
+        a.setShadowLayer(dp(14), 0, 0, 0xCC2EE6FF);
         name.addView(a, new LinearLayout.LayoutParams(-2, -2));
         name.addView(b, new LinearLayout.LayoutParams(-2, -2));
         name.setAlpha(0);
@@ -250,10 +274,7 @@ public class MainActivity extends Activity {
     }
 
     private void addBackground() {
-        ImageView back = new ImageView(this);
-        back.setImageResource(R.drawable.bg);
-        back.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        root.addView(back, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(new Scene(this), new FrameLayout.LayoutParams(-1, -1));
     }
 
     // ---------- новости и настройки ----------
@@ -265,6 +286,11 @@ public class MainActivity extends Activity {
         screen++;
         overlay = null;
         root.removeAllViews();
+        addBackground();
+        View shade = new View(this);
+        shade.setBackgroundColor(0x99070915);
+        root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
+        appear();
         LinearLayout page = box(LinearLayout.VERTICAL);
         page.setPadding(dp(24), dp(16), dp(24), 0);
         LinearLayout bar = box(LinearLayout.HORIZONTAL);
@@ -299,6 +325,14 @@ public class MainActivity extends Activity {
         Button channel = button("Наш Telegram-канал", CARD);
         channel.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openChannel(); } });
         c.addView(channel, new LinearLayout.LayoutParams(-1, dp(50)));
+        final Button sound = button(prefs.getBoolean("music", true) ? "Музыка: вкл" : "Музыка: выкл", CARD);
+        sound.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            boolean on = !prefs.getBoolean("music", true);
+            prefs.edit().putBoolean("music", on).apply();
+            sound.setText(on ? "Музыка: вкл" : "Музыка: выкл");
+            if (music != null) { if (on) music.start(); else if (music.isPlaying()) music.pause(); }
+        } });
+        c.addView(sound, size(-1, dp(50), 0, 10));
         Button clear = button("Очистить ник и список серверов", CARD);
         clear.setTextColor(BAD);
         clear.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
@@ -313,7 +347,7 @@ public class MainActivity extends Activity {
                 }).show();
         } });
         c.addView(clear, size(-1, dp(50), 0, 10));
-        c.addView(label("Kaon Mobile, версия 12.0", 12, MUTED, false), size(-2, -2, 0, 16));
+        c.addView(label("Kaon Mobile, версия 13.0", 12, MUTED, false), size(-2, -2, 0, 16));
     }
 
     private void showNews() {
@@ -374,6 +408,11 @@ public class MainActivity extends Activity {
         screen++;
         overlay = null;
         root.removeAllViews();
+        addBackground();
+        View shade = new View(this);
+        shade.setBackgroundColor(0x99070915);
+        root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
+        appear();
         LinearLayout page = box(LinearLayout.VERTICAL);
         page.setPadding(dp(24), dp(16), dp(24), 0);
 
@@ -655,7 +694,7 @@ public class MainActivity extends Activity {
             loadImage(urls.optString(i), shot);
         }
 
-        Button news = button("Новости в Telegram", 0xF23A3F4A);
+        Button news = button("Новости в Telegram", CARD);
         news.setTextColor(ACCENT);
         news.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openChannel(); } });
         page.addView(news, new LinearLayout.LayoutParams(dp(230), dp(48)));
@@ -686,7 +725,7 @@ public class MainActivity extends Activity {
         addBackground();
         updateText = label("Вышло обновление", 28, TEXT, true);
         updateText.setShadowLayer(dp(8), 0, dp(2), 0xFF000000);
-        updateButton = button("ОБНОВИТЬ", 0xF23A3F4A);
+        updateButton = button("ОБНОВИТЬ", CARD);
         updateButton.setTextColor(ACCENT);
         updateButton.setTextSize(17);
         updateButton.setTypeface(Typeface.DEFAULT_BOLD);
@@ -942,10 +981,150 @@ public class MainActivity extends Activity {
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     private LinearLayout box(int o) { LinearLayout l = new LinearLayout(this); l.setOrientation(o); return l; }
 
-    private GradientDrawable shape(int fill, int stroke) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill); g.setCornerRadius(dp(10)); g.setStroke(dp(1), stroke);
-        return g;
+    private android.graphics.drawable.Drawable shape(int fill, int stroke) {
+        return new Neon(fill, stroke, dp(1));
+    }
+
+    private void appear() {
+        root.setAlpha(0);
+        root.setTranslationY(dp(10));
+        root.animate().alpha(1).translationY(0).setStartDelay(0).setDuration(350);
+    }
+
+    static class Neon extends android.graphics.drawable.Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private final int fill, stroke;
+        private final float unit;
+        Neon(int fill, int stroke, float unit) { this.fill = fill; this.stroke = stroke; this.unit = unit; }
+        @Override public void draw(Canvas c) {
+            Rect b = getBounds();
+            float m = unit * 2, l = b.left + m, t = b.top + m, r = b.right - m, d = b.bottom - m, k = unit * 10;
+            path.reset();
+            path.moveTo(l + k, t); path.lineTo(r, t); path.lineTo(r, d - k);
+            path.lineTo(r - k, d); path.lineTo(l, d); path.lineTo(l, t + k);
+            path.close();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(fill);
+            c.drawPath(path, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            int edge = stroke == LINE ? 0xFF2F86B8 : stroke;
+            paint.setStrokeWidth(unit * 4);
+            paint.setColor(edge & 0x00FFFFFF | 0x33000000);
+            c.drawPath(path, paint);
+            paint.setStrokeWidth(unit);
+            paint.setColor(edge);
+            c.drawPath(path, paint);
+        }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(ColorFilter f) { }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /** Новогодняя ночь будущего: неоновый город, ёлка, гирлянда и снег. Всё рисуется кодом. */
+    static class Scene extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private final float[] flakes = new float[360];
+        private Shader sky;
+        private static final int[] LIGHTS = {0xFF2EE6FF, 0xFFFF3D9A, 0xFFFFD166, 0xFF3DF2A0};
+        Scene(Context c) {
+            super(c);
+            java.util.Random r = new java.util.Random(5);
+            for (int i = 0; i < flakes.length; i++) flakes[i] = r.nextFloat();
+        }
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            sky = new LinearGradient(0, 0, 0, h, new int[]{0xFF050716, 0xFF1A1145, 0xFF3B1055},
+                    new float[]{0, .55f, 1}, Shader.TileMode.CLAMP);
+        }
+        private void dot(Canvas c, float x, float y, float r, int color) {
+            paint.setColor(color & 0x00FFFFFF | 0x40000000);
+            c.drawCircle(x, y, r * 2.6f, paint);
+            paint.setColor(color);
+            c.drawCircle(x, y, r, paint);
+        }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), u = h / 100f;
+            float time = (android.os.SystemClock.uptimeMillis() % 3600000L) / 1000f;
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(sky);
+            c.drawRect(0, 0, w, h, paint);
+            paint.setShader(null);
+
+            float horizon = h * .72f;
+            for (int i = 0; i < 18; i++) {
+                float x = i * w / 18f, top = horizon - h * (.08f + ((i * 37) % 23) / 70f), width = w / 21f;
+                paint.setColor(0xFF0B0D22);
+                c.drawRect(x, top, x + width, horizon, paint);
+                paint.setColor(i % 3 == 0 ? 0xAAFF3D9A : 0xAA2EE6FF);
+                c.drawRect(x, top, x + width, top + u * .4f, paint);
+                for (int k = 0; k < 9; k++) {
+                    float y = top + u * (3 + k * 3.4f);
+                    if (y < horizon - u * 2 && (i * 5 + k * 3) % 4 == 0)
+                        c.drawRect(x + width * .25f, y, x + width * .75f, y + u * .6f, paint);
+                }
+            }
+
+            // неоновая сетка, бегущая на зрителя
+            paint.setColor(0xFF090A1C);
+            c.drawRect(0, horizon, w, h, paint);
+            paint.setStrokeWidth(u * .25f);
+            paint.setColor(0x66FF3D9A);
+            for (int i = -10; i <= 10; i++) c.drawLine(w / 2 + i * w * .02f, horizon, w / 2 + i * w * .14f, h, paint);
+            for (int i = 0; i < 7; i++) {
+                float p = (i + time * .5f % 1) / 7f;
+                float y = horizon + (h - horizon) * p * p;
+                c.drawLine(0, y, w, y, paint);
+            }
+
+            // голографическая ёлка
+            float tx = w * .66f, bottom = h * .74f;
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(u * .5f);
+            paint.setColor(0xCC3DF2A0);
+            for (int i = 0; i < 4; i++) {
+                float base = bottom - u * 10 * i, half = u * (17 - i * 3);
+                path.reset();
+                path.moveTo(tx - half, base);
+                path.lineTo(tx, base - u * 17);
+                path.lineTo(tx + half, base);
+                path.close();
+                c.drawPath(path, paint);
+            }
+            paint.setStyle(Paint.Style.FILL);
+            for (int i = 0; i < 16; i++) {
+                int level = i / 4;
+                float x = tx + u * (17 - level * 3) * ((i % 4) - 1.5f) / 2.2f;
+                float y = bottom - u * 10 * level - u * (2 + i % 2 * 2);
+                if (Math.sin(time * 3 + i * 1.7f) > -.4) dot(c, x, y, u * .8f, LIGHTS[(i + (int) time) % 4]);
+            }
+            dot(c, tx, bottom - u * 48, u * 1.6f, 0xFFFFD166);
+
+            // гирлянда сверху
+            paint.setColor(0x558EA3C4);
+            float prevX = 0, prevY = 0;
+            for (int i = 0; i <= 40; i++) {
+                float x = w * i / 40f, y = u * 2 + (float) Math.abs(Math.sin(i * Math.PI / 8)) * u * 5;
+                if (i > 0) { paint.setStrokeWidth(u * .2f); c.drawLine(prevX, prevY, x, y, paint); }
+                prevX = x; prevY = y;
+            }
+            for (int i = 1; i < 40; i += 2) {
+                float x = w * i / 40f, y = u * 3 + (float) Math.abs(Math.sin(i * Math.PI / 8)) * u * 5;
+                int color = LIGHTS[(i / 2 + (int) (time * 2)) % 4];
+                dot(c, x, y, u * .9f, color);
+                paint.setColor(0x558EA3C4);
+            }
+
+            // снег
+            for (int i = 0; i < flakes.length; i += 3) {
+                float speed = .03f + flakes[i + 2] * .06f;
+                float y = ((flakes[i + 1] + time * speed) % 1) * h;
+                float x = flakes[i] * w + (float) Math.sin(time + i) * u * 1.5f;
+                paint.setColor(0xB0FFFFFF);
+                c.drawCircle(x, y, u * (.25f + flakes[i + 2] * .5f), paint);
+            }
+            postInvalidateOnAnimation();
+        }
     }
 
     private TextView label(String s, int size, int color, boolean bold) {
@@ -959,6 +1138,13 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(s); b.setAllCaps(false); b.setTextColor(TEXT); b.setTextSize(14);
         b.setBackground(shape(fill, fill == ACCENT ? ACCENT : LINE)); b.setStateListAnimator(null); b.setGravity(Gravity.CENTER);
+        b.setOnTouchListener(new View.OnTouchListener() { public boolean onTouch(View v, MotionEvent e) {
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN) v.animate().scaleX(.93f).scaleY(.93f).setStartDelay(0).setDuration(80);
+            else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL)
+                v.animate().scaleX(1).scaleY(1).setStartDelay(0).setDuration(140);
+            return false;
+        } });
         return b;
     }
 
