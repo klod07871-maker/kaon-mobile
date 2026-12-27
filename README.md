@@ -1,7 +1,8 @@
-# Kaon Mobile
+# Black Kaon
 
-Лаунчер Kaon Mobile для Android.
+Лаунчер Black Kaon для Android. Только интерфейс и проверка онлайна SA-MP серверов: игры и файлов игры здесь нет.
 
-- `servers.json`: список серверов, техработы (`maintenance`), скриншоты, обновление (`update.version`, `update.url`).
-- `KaonLauncher.apk`: текущая сборка.
-- Сборка: `bash build.sh`. Ключ подписи в репозиторий не кладётся.
+- `servers.json`: серверы (`name`, `ip`, `port`). Приложение читает его из этой ветки, пересборка не нужна.
+- `news.json`: новости, тоже без пересборки.
+- `web/`: дизайн.
+- APK: вкладка Actions → APK → Artifacts → BlackKaon. Локально: `bash build.sh`.

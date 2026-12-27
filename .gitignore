@@ -1,2 +1,3 @@
-*.keystore
 out/
+*.keystore
+*.apk

@@ -1,0 +1,184 @@
+<title>Black Kaon</title>
+<meta name="claude:search" content="Black Kaon is a landscape phone game launcher prototype with a winter New Year theme. It has an intro, loading screen, nickname fields, server select, settings, news and a Play button.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,800&display=swap">
+<style>
+/* one 800x-wide landscape stage, scaled to the phone and rotated in portrait */
+:root{--amber:#ffab1a;--hot:#ff5a14;--fg:#fff;--mute:#a4a9b8;--panel:#0c0e15e6;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#000;color:var(--fg)}
+#app{position:fixed;left:50%;top:50%;overflow:hidden;font:500 13px Montserrat,system-ui,sans-serif;background:#000}
+.scr{position:absolute;inset:0;transition:opacity .45s}
+.scr.off{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0;transition:transform .12s}
+button:active{transform:scale(.94)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.bg{position:absolute;inset:0;background:center 62%/cover}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;line-height:.95;font-size:34px;text-shadow:0 3px 14px #000a}
+.brand svg{width:78px;height:78px;filter:drop-shadow(0 4px 10px #0009);flex:none}
+.brand b{display:block;color:var(--amber)}
+#intro{background:#0b0c10;z-index:9}
+#iwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#ilogo{width:118px;height:118px;opacity:0;filter:drop-shadow(0 0 30px #ffab1a66)}
+#iname{font-weight:800;font-size:44px;letter-spacing:.06em;color:#fff;opacity:0}#iname b{font-weight:800}
+#load .brand{position:absolute;left:5%;top:14px;white-space:nowrap}
+#track{position:absolute;left:6%;right:6%;bottom:30px;height:5px;border-radius:5px;background:#ffffff30}
+#fill{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--hot),var(--amber));box-shadow:0 0 14px var(--hot)}
+#status,#pct{position:absolute;bottom:42px;font-size:11px;text-shadow:0 1px 4px #000}
+#status{left:6%}#pct{right:6%;font-variant-numeric:tabular-nums}
+#ver{position:absolute;left:6px;bottom:4px;font-size:8px;opacity:.55}
+#menu .bg{transition:filter 1.3s,transform 1.3s}#menu.wait .bg{filter:blur(14px) brightness(1.3);transform:scale(1.08)}
+#menu:before{content:""}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,#000a,#0000 45%),linear-gradient(#0006,#0000 30%,#0000 70%,#0008)}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.icons{position:absolute;left:34px;top:18px;display:flex;gap:20px;align-items:center}
+.ic{width:34px;height:34px;display:grid;place-items:center}.ic svg{width:25px;height:25px;fill:#fff;filter:drop-shadow(0 2px 4px #000a)}
+#gear{position:absolute;right:30px;top:18px}
+#nick{position:absolute;left:34px;top:50%;margin-top:-46px;width:210px;display:grid;gap:8px}
+#nick input{width:100%;height:40px;padding:0 14px;border-radius:9px;border:1px solid #ffffff55;background:#14161dd9;user-select:text}
+#nick input.bad{border-color:var(--hot);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#hint{font-size:10px;text-shadow:0 1px 3px #000;min-height:14px}
+#srv{position:absolute;left:34px;bottom:22px;display:flex;align-items:center;gap:10px;text-align:left}
+#srv>svg{width:36px;height:36px}#srv small{display:block;font-size:10px;color:#d5d8e0}#srv b{font:italic 800 16px Montserrat,sans-serif;text-transform:uppercase}
+#srv .sw{width:32px;height:32px;border-radius:8px;background:#ffffff2e;display:grid;place-items:center;font-size:17px}
+#play{position:absolute;right:34px;bottom:22px;width:168px;height:58px;border-radius:12px;font-weight:800;font-size:20px;background:linear-gradient(135deg,var(--amber),var(--hot));box-shadow:0 6px 26px #ff5a1477;border:1px solid #ffffff55;text-shadow:0 1px 3px #0006}
+#play:disabled{background:#555c;box-shadow:none;color:#bbb}
+.spin{position:absolute;left:50%;top:50%;margin:-22px;width:44px;height:44px;border-radius:50%;border:4px solid #ffffff40;border-top-color:#fff;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+.dark{background:linear-gradient(#07080cd9,#07080cee),var(--pic) center/cover #07080c}
+.x{position:absolute;right:14px;top:8px;font-size:22px;width:36px;height:36px;z-index:2}
+#mark{position:absolute;right:14%;top:50%;margin-top:-60px;opacity:.07}#mark .brand{font-size:66px}#mark svg{width:140px;height:140px}
+#side,#pane{position:absolute;top:18px;bottom:18px;background:#05060ab8;border-radius:14px}
+#side{left:22px;width:190px;padding:12px}#side h2,.title{margin:0 0 12px;font-size:16px;font-weight:800}
+#side button{display:block;width:142px;height:34px;margin-bottom:7px;font-weight:800;font-size:11px;background:#161b2b;border-left:6px solid #fff;animation:slide .4s both;transition:margin .2s,background .2s}
+#side button[aria-selected=true]{background:#fff;color:#000;border-color:var(--amber);margin-left:20px}
+@keyframes slide{from{opacity:0;transform:translateX(-90px)}}
+#pane{left:224px;right:58px;padding:6px 18px 56px;overflow:auto}
+#reset{position:absolute;left:55%;bottom:28px;background:#4a5270;border-left:6px solid #fff;padding:9px 20px;font-weight:800;font-size:11px}
+.row{padding:11px 0 3px}.row div{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:12px}
+input[type=range]{width:100%;appearance:none;height:5px;border-radius:5px;background:linear-gradient(90deg,#fff var(--p),#ffffff40 var(--p))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:#fff}
+.tg{appearance:none;width:36px;height:18px;border-radius:18px;background:#434a66;position:relative;margin:0;flex:none}
+.tg:before{content:"";position:absolute;width:14px;height:14px;border-radius:50%;top:2px;left:2px;background:#aab;transition:.2s}
+.tg:checked{background:#7a3d0e}.tg:checked:before{left:20px;background:var(--amber)}
+#pane p{line-height:1.6;font-size:12px}#pane em{font-style:normal;color:var(--amber)}
+.top{position:absolute;left:30px;right:30px;top:16px;display:flex;align-items:center;gap:14px;height:38px}
+.back{width:36px;height:36px;border-radius:9px;background:#ffffff1f;font-size:22px}.top .title{margin:0;flex:1}
+#q{width:170px;height:34px;border-radius:8px;border:1px solid #ffffff44;background:#0006;padding:0 12px;user-select:text}
+.area{position:absolute;left:30px;right:30px;top:66px;bottom:8px;overflow:auto}
+#list{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;align-content:start}
+.card{position:relative;text-align:left;background:#ffffff14!important;border:1px solid #ffffff17!important;border-radius:10px;padding:11px 12px;height:82px;animation:rise .4s both}
+.card b{display:block;font-size:15px;font-weight:800;text-transform:uppercase;margin:4px 0 6px}.card small{color:var(--mute);font-size:10px}
+.card[aria-pressed=true]{border-color:var(--amber)!important}
+.badge{position:absolute;right:7px;top:7px;font-size:8px;font-weight:800;padding:3px 7px;border-radius:5px;background:#d5402b}
+#news .area{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;overflow:hidden}
+#big{position:relative;border-radius:14px;overflow:hidden;background:center/cover;min-height:0}
+#big>div{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;background:linear-gradient(#0000,#000e 45%)}
+#big h3{margin:6px 0;font-size:19px;font-weight:800}#big p{margin:0 0 9px;font-size:11px;line-height:1.5;color:#e3e5ec}
+.tag{font-size:9px;font-weight:800;background:var(--hot);padding:3px 8px;border-radius:5px}
+#big a{display:inline-block;color:#fff;background:#ffffff2b;padding:7px 14px;border-radius:8px;text-decoration:none;font-size:11px;font-weight:700}
+#items{overflow:auto;display:grid;gap:8px;align-content:start}
+#items button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:10px;background:#ffffff12;border:1px solid transparent;animation:rise .4s both}
+#items button[aria-pressed=true]{border-color:var(--amber)}
+#items i{width:86px;height:54px;border-radius:7px;background:center/cover;flex:none}#items b{display:block;font-size:11.5px;margin-bottom:4px}#items small{color:var(--mute);font-size:9px}
+#wait{background:#07080cf2;z-index:4;display:grid;place-content:center}#wait .box{width:76px;height:76px;border-radius:14px;background:#ffffff12;display:grid;place-items:center}#wait .spin{position:static;margin:0}
+#modal{background:#000c;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px;z-index:5}
+#modal .spin{position:static;margin:0}
+#cancel{background:#ffffff24;padding:10px 26px;border-radius:9px;font-weight:700}
+@media(prefers-reduced-motion:reduce){#side button,.card,.rise{animation:none}}
+</style>
+<svg width="0" height="0" style="position:absolute">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc233"/><stop offset="1" stop-color="#ff4d0d"/></linearGradient></defs>
+<symbol id="k" viewBox="0 0 100 100"><path d="M50 2 92 17 86 68Q76 87 50 98 24 87 14 68L8 17Z" fill="#fff"/><path d="M50 8 86 21 81 66Q72 82 50 92 28 82 19 66L14 21Z" fill="#11131b"/><path d="M28 25h15l-2 22 23-22h19L58 49l22 27H61L47 56l-7 7-1 13H25Z" fill="url(#g)"/><path d="m70 19 6 2-52 62-4-5Z" fill="#11131b"/></symbol>
+</svg>
+<div id="app">
+<section class="scr off" id="menu"><div class="bg" data-bg="menu"></div><div class="shade"></div><canvas id="snow" style="position:absolute;inset:0;pointer-events:none"></canvas>
+ <div class="icons"><a class="ic" href="https://t.me/kaonmobile" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.6c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.200 13.300 1.400 11.800c-1-.3-1.100-1 .2-1.500L20.500 3c.9-.3 1.600.2 1.400 1.300Z"/></svg></a>
+  <button class="ic" id="newsBtn" aria-label="Новости"><svg viewBox="0 0 24 24"><path d="M3 4h15v3h3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm3 3v4h9V7Zm0 6v2h9v-2Zm0 3v2h6v-2Zm12-7v9h1V9Z" fill-rule="evenodd"/></svg></button></div>
+ <button class="ic" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:2.4"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3"/></svg></button>
+ <div id="nick"><input id="first" placeholder="Имя" maxlength="12" autocomplete="off"><input id="last" placeholder="Фамилия" maxlength="12" autocomplete="off"><div id="hint"></div></div>
+ <button id="srv"><svg><use href="#k"/></svg><span><small>Сервер</small><b id="srvName">Выбор сервера</b></span><span class="sw">⇆</span></button>
+ <button id="play" disabled>ИГРАТЬ</button></section>
+<section class="scr dark off" id="set"><div id="mark"><div class="brand"><svg><use href="#k"/></svg><div><b>BLACK</b>KAON</div></div></div><div id="side"><h2>Настройки</h2><div id="tabs" role="tablist"></div></div><div id="pane"></div><button id="reset">Сбросить настройки</button><button class="x" data-close aria-label="Закрыть">✕</button></section>
+<section class="scr dark off" id="servers"><div class="top"><button class="back" data-close aria-label="Назад">‹</button><h2 class="title">Выбор сервера</h2><input id="q" placeholder="Поиск"></div><div class="area" id="list"></div></section>
+<section class="scr dark off" id="news"><div class="top"><button class="back" data-close aria-label="Назад">‹</button><h2 class="title">Новости</h2></div><div class="area"><div id="big"></div><div id="items"></div></div></section>
+<section class="scr off" id="load"><div class="bg" data-bg="load"></div><div class="shade"></div><div class="brand"><svg><use href="#k"/></svg><div><b>BLACK</b>KAON</div></div><div id="status" role="status"></div><div id="pct">0%</div><div id="track"><div id="fill"></div></div><div id="ver">BK 1.0</div></section>
+<section class="scr" id="intro"><div id="iwrap"><svg id="ilogo"><use href="#k"/></svg><div id="iname">BLACK <b>KAON</b></div></div></section>
+<section class="scr off" id="wait"><div class="box"><div class="spin"></div></div></section>
+<section class="scr off" id="modal"><div class="spin" id="wspin"></div><div id="msg"></div><button id="cancel">Отмена</button></section>
+</div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const BG='data:image/jpeg;base64,__BG__',IMG={load:BG,menu:BG};
+app.style.setProperty('--pic',`url(${BG})`);
+document.querySelectorAll('[data-bg]').forEach(e=>e.style.backgroundImage=`url(${IMG[e.dataset.bg]})`);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('bk_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bk_'+k,JSON.stringify(v))}catch{}}};
+const show=s=>$(s).classList.remove('off'),hide=s=>$(s).classList.add('off');
+const DEF={fps:true,vibro:true,chat:1,snow:2,drift:false,fx:60,radio:50,voice:true,speakers:true,vol:100,res:75,effects:1,water:1,shadows:1,reflect:0};
+let cfg={...DEF,...store.get('cfg2',{})},W=800,H=360;
+const cv=$('#snow'),x=cv.getContext('2d'),fl=Array.from({length:220},()=>[Math.random(),Math.random(),Math.random()*1.6+.5]);
+function fit(){const p=innerHeight>innerWidth,w=p?innerHeight:innerWidth,h=p?innerWidth:innerHeight,k=Math.min(h/360,w/640);W=w/k;H=h/k;app.style.width=W+'px';app.style.height=H+'px';app.style.transform=`translate(-50%,-50%)${p?' rotate(90deg)':''} scale(${k})`;cv.width=W;cv.height=H}
+addEventListener('resize',fit);fit();
+(function snow(t){x.clearRect(0,0,W,H);x.fillStyle='#fff';for(let i=0;i<cfg.snow*70;i++){const[a,b,r]=fl[i];x.globalAlpha=r/2.4;x.beginPath();x.arc((a*W+Math.sin(t/900+i)*16+W)%W,(b*H+t*r*.018)%H,r,0,7);x.fill()}requestAnimationFrame(snow)})(0);
+let ac;function beep(f=640){if(!cfg.fx)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(cfg.fx/700,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.08);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}catch{}}
+app.addEventListener('click',e=>{if(e.target.closest('button,a'))beep()});
+/* intro: white name on dark, then the logo, then both fade out */
+const an=(s,kf,delay,duration)=>$(s).animate(kf,{delay,duration,fill:'forwards',easing:'ease'});
+an('#iname',[{opacity:0,transform:'translateY(16px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'none'}],300,1200);
+an('#ilogo',[{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],1600,1000);
+an('#iwrap',[{opacity:1},{opacity:0}],3900,700);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function run(from,to,ms){return new Promise(res=>{const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/ms)),p=from+(to-from)*k;$('#fill').style.width=p+'%';$('#pct').textContent=Math.floor(p)+'%';k<1?requestAnimationFrame(f):res()})(t0)})}
+const say=t=>$('#status').textContent=t;
+(async()=>{await sleep(4700);show('#load');await sleep(500);hide('#intro');
+say('Подключение к серверу…');await run(0,30,1400);say('Расчищаем снег на дорогах…');await run(30,55,1300);say('Заправляем тачки…');await run(55,75,1200);
+say('Развешиваем гирлянды…');await sleep(3000);
+say('Заводим моторы…');await run(75,100,1500);say('Добро пожаловать в Black Kaon');await sleep(4000);
+show('#wait');await sleep(500);$('#menu').classList.add('wait');show('#menu');hide('#load');await sleep(2200);
+['.icons','#gear','#nick','#srv','#play'].forEach((s,i)=>{$(s).style.animationDelay=(.3+i*.12)+'s';$(s).classList.add('rise')});
+hide('#wait');$('#menu').classList.remove('wait');$('#play').disabled=false})();
+/* nick */
+const re=/^[A-Za-z]{2,12}$/,F=$('#first'),L=$('#last');
+function nick(){$('#hint').textContent=re.test(F.value)&&re.test(L.value)?'Твой ник: '+F.value+'_'+L.value:'Латиницей, от 2 букв'}
+for(const i of[F,L]){i.value=store.get(i.id,'');i.oninput=()=>{i.classList.remove('bad');store.set(i.id,i.value);nick()}}nick();
+/* data: servers.json and news.json next to the page, built-in copy as fallback */
+let SERVERS=__SERVERS__.servers,NEWS=__NEWS__.news,srv=store.get('srv',null);
+const RAW='https://raw.githubusercontent.com/klod07871-maker/kaon-mobile/black-kaon/';
+const load=(f,fn)=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&fn(j)).catch(()=>{});
+load(RAW+'servers.json',j=>{SERVERS=j.servers;label();ping()});load(RAW+'news.json',j=>NEWS=j.news);
+window.bkOnline=(i,on,max)=>{const s=SERVERS[i];if(!s)return;s.status=on<0?'off':'online';if(on>=0){s.online=on;s.max=max}if(!$('#servers').classList.contains('off'))servers()};
+const ping=()=>window.BK&&SERVERS.forEach((s,i)=>s.ip&&BK.ping(i,s.ip,s.port));
+const label=()=>$('#srvName').textContent=SERVERS.some(s=>s.name===srv)?srv:'Выбор сервера';label();
+const STATUS={soon:'🕓 Скоро',online:'🟢 Онлайн',busy:'🟡 Оживлённо',crowd:'🔥 Толпа',queue:'⏳ Очередь',off:'🔴 Выключен'},BADGE={new:'Новый',winter:'Зимний',start:'Для новых'};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+function servers(){const q=$('#q').value.trim().toLowerCase();$('#list').replaceChildren(...SERVERS.map((s,i)=>[s,i]).filter(([s])=>s.name.toLowerCase().includes(q)).map(([s,i])=>{const b=el('button','card');b.style.animationDelay=i*.05+'s';b.setAttribute('aria-pressed',srv===s.name);b.append(el('small','','# '+(i+1)),el('b','',s.name),el('small','',(STATUS[s.status]||'')+(s.online!=null?' · '+s.online+'/'+s.max:'')));const bd=srv===s.name?'Текущий':BADGE[s.badge];if(bd)b.append(el('span','badge',bd));b.onclick=()=>{srv=s.name;store.set('srv',srv);label();hide('#servers')};return b}))}
+$('#srv').onclick=()=>{$('#q').value='';servers();ping();show('#servers')};$('#q').oninput=servers;
+let cur=0;
+function news(){const n=NEWS[cur],big=$('#big'),d=el('div'),a=el('a','','Открыть в Telegram');a.href='https://t.me/kaonmobile';a.target='_blank';a.rel='noopener';d.append(el('span','tag',n.tag),el('h3','',n.title),el('p','',n.text),a);big.style.backgroundImage=`url(${IMG[n.img]||n.img})`;big.replaceChildren(d);
+$('#items').replaceChildren(...NEWS.map((m,i)=>{const b=el('button'),pic=el('i'),t=el('span');pic.style.backgroundImage=`url(${IMG[m.img]||m.img})`;t.append(el('b','',m.title),el('small','',m.tag+' · '+m.date));b.append(pic,t);b.style.animationDelay=i*.08+'s';b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{cur=i;news()};return b}))}
+$('#newsBtn').onclick=()=>{cur=0;news();show('#news')};
+/* settings */
+const Q=['Выключено','Низкое','Среднее','Высокое'];
+const TABS={'Настройки':[['fps','Показывать FPS','c'],['vibro','Вибрация','c'],['chat','Размер чата','r',3,['Мелкий','Обычный','Крупный','Огромный']]],
+'Зимняя карта':[['snow','Снег на карте','r',3,Q],['drift','Скользкие дороги','c']],
+'Звук':[['fx','Громкость эффектов','r',100],['radio','Громкость радио','r',100],['vol','Общая громкость говорящих','r',100],['speakers','Отображение говорящих','c'],['voice','Войс-чат','c']],
+'Графика':[['res','Разрешение','r',100],['effects','Качество эффектов','r',3,Q],['water','Качество воды','r',3,Q],['shadows','Качество теней','r',3,Q],['reflect','Качество отражений','r',3,Q]],
+'Безопасность':'<p><em>За безопасность аккаунта отвечаешь ты.</em></p><p><em>1. Пароль.</em> Ставь сложный и не такой, как в других играх: буквы разного регистра и цифры.</p><p><em>2. Никому не сообщай.</em> Администрация пароль никогда не спрашивает.</p><p><em>3. Чужие файлы.</em> Не ставь «читы» и лаунчеры из непроверенных мест, через них крадут аккаунты.</p>'};
+let tab='Настройки';
+function pane(){const p=$('#pane'),d=TABS[tab];p.scrollTop=0;if(typeof d==='string'){p.innerHTML=d;return}p.replaceChildren(...d.map(([k,n,t,max,names])=>{const l=el('label','row'),h=el('div'),i=el('input'),o=el('span');h.append(el('span','',n));l.style.display='block';i.id='c_'+k;
+if(t==='c'){i.type='checkbox';i.className='tg';i.checked=cfg[k];h.append(i);l.append(h)}else{i.type='range';i.max=max;i.value=cfg[k];h.append(o);l.append(h,i)}
+const up=()=>{if(t==='r'){o.textContent=names?names[cfg[k]]:cfg[k];i.style.setProperty('--p',cfg[k]/max*100+'%')}};up();i.oninput=()=>{cfg[k]=t==='c'?i.checked:+i.value;store.set('cfg2',cfg);up()};return l}))}
+function tabs(){$('#tabs').replaceChildren(...Object.keys(TABS).map((n,i)=>{const b=el('button','',n);b.role='tab';b.style.animationDelay=i*.09+'s';b.setAttribute('aria-selected',n===tab);b.onclick=()=>{tab=n;document.querySelectorAll('#tabs button').forEach(o=>o.setAttribute('aria-selected',o===b));pane()};return b}))}
+$('#gear').onclick=()=>{tabs();pane();show('#set')};$('#reset').onclick=()=>{cfg={...DEF};store.set('cfg2',cfg);pane()};
+window.bkBack=()=>{const o=['#modal','#set','#servers','#news'].find(s=>!$(s).classList.contains('off'));if(o){clearTimeout(tm);hide(o)}return !!o};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('section').classList.add('off'));
+/* play */
+let tm;
+$('#play').onclick=()=>{const bad=[F,L].filter(i=>!re.test(i.value));if(bad.length){bad.forEach(i=>i.classList.add('bad'));$('#hint').textContent='Введи имя и фамилию латиницей';return}
+const s=SERVERS.find(s=>s.name===srv);if(!s){$('#srv').click();return}
+show('#modal');$('#wspin').hidden=false;$('#msg').textContent='Подключаемся к '+s.name+'…';$('#cancel').textContent='Отмена';tm=setTimeout(()=>{$('#wspin').hidden=true;$('#msg').textContent=s.ip?'Адрес: '+s.ip+':'+s.port+'. Игра к лаунчеру ещё не подключена.':'У сервера пока нет адреса, и игра к лаунчеру ещё не подключена.';$('#cancel').textContent='Понятно'},2200)};
+$('#cancel').onclick=()=>{clearTimeout(tm);hide('#modal')};
+</script>

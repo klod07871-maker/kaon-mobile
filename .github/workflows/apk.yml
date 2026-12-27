@@ -1,0 +1,19 @@
+name: APK
+on:
+  push:
+    branches: [black-kaon]
+    paths-ignore: ['servers.json', 'news.json', 'README.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y aapt dalvik-exchange zipalign apksigner android-sdk-platform-23
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlackKaon
+          path: out/BlackKaon.apk
